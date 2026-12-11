@@ -178,18 +178,28 @@ h2 em{font-style:normal;color:var(--g)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
 .filters button{font-family:var(--mono);font-size:12px;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--m);cursor:pointer;transition:.2s}
 .filters button.on,.filters button:hover{border-color:var(--g);color:var(--g);background:rgba(0,255,156,.06)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-.proj{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;transition:transform .2s,border-color .2s;transform-style:preserve-3d;position:relative;overflow:hidden}
-.proj:hover{border-color:rgba(0,255,156,.55)}
-.proj::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--x,50%) var(--y,50%),rgba(0,255,156,.10),transparent 40%);opacity:0;transition:.3s}
-.proj:hover::before{opacity:1}
-.proj .ic{font-family:var(--mono);color:var(--g);font-size:13px;margin-bottom:10px}
-.proj h3{font-size:20px;margin-bottom:8px}
-.proj p{color:var(--m);font-size:15px;flex:1}
-.proj .foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-family:var(--mono);font-size:12px}
-.proj .foot a{color:var(--g)}
-.proj .foot a:hover{text-decoration:underline}
-.proj.hide{display:none}
+.psearch{width:100%;font-family:var(--mono);font-size:13px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--t);margin-bottom:14px;outline:none}
+.psearch:focus{border-color:var(--g)}
+.filters button i{font-style:normal;opacity:.6;margin-left:4px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.pitem{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .2s}
+.pitem.open,.pitem:hover{border-color:rgba(0,255,156,.5)}
+.phead{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;background:none;border:0;color:var(--t);cursor:pointer;text-align:left;font-family:var(--sans);font-size:16px}
+.phead .no{font-family:var(--mono);font-size:11px;color:var(--m);min-width:24px}
+.phead .nm{flex:1;font-weight:600}
+.phead .bd{font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--c)}
+.phead .ar{font-family:var(--mono);color:var(--g);transition:transform .25s}
+.pitem.open .ar{transform:rotate(90deg)}
+.pbody{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.pbody .in{padding:0 16px 16px 52px}
+.phead .no{color:var(--g)}
+.pbody p{color:var(--m);font-size:15px;margin-bottom:12px}
+.pbody .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+.pbody .foot a{color:#000;background:var(--g);padding:7px 14px;border-radius:8px;font-weight:600}
+.pitem.hide{display:none}
+.pmore{margin:16px auto 0;display:block;background:none;cursor:pointer}
+.pempty{color:var(--m);font-family:var(--mono);font-size:13px;padding:14px;display:none}
+@media(max-width:600px){.pbody .in{padding:0 14px 14px 14px}.phead{font-size:15px;padding:13px 14px}}
 
 /* skills */
 .sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
@@ -313,7 +323,10 @@ footer{text-align:center;padding:40px 20px;color:var(--m);font-family:var(--mono
   <div class="tag">03 // PROJECTS</div>
   <h2>Things I've <em>built</em></h2>
   <div class="filters" id="filters"></div>
-  <div class="grid" id="grid"></div>
+  <input class="psearch" id="psearch" type="search" placeholder="search projects... (e.g. AD, SQL, Splunk)">
+  <div class="plist" id="grid"></div>
+  <div class="pempty" id="pempty">no project found</div>
+  <button class="btn ghost pmore" id="pmore"></button>
 </section>
 
 <section id="skills">
@@ -434,6 +447,7 @@ const DATA={
     {n:"M365 BEC Account Takeover Hunter",cat:"SOC",d:"Finds impossible travel, malicious inbox rules, external forwarding, risky OAuth consent, new MFA methods and payment fraud mail in saved M365 audit logs, and joins them into scored BEC incidents.",tech:"Python · MITRE ATT&CK · M365",url:"https://github.com/Satish-R01/SOC-Projects/tree/main/10-M365-BEC-Account-Takeover-Hunter"},
     {n:"Kubernetes Audit Log Threat Hunter",cat:"SOC",d:"Hunts saved Kubernetes audit logs for anonymous access, stolen service account tokens, privileged pods, secrets harvesting, cluster-admin bindings and tampering with Falco, joins them into scored incidents with MITRE mapping.",tech:"Python · MITRE ATT&CK · Kubernetes",url:"https://github.com/Satish-R01/SOC-Projects/tree/main/11-Kubernetes-Audit-Log-Threat-Hunter"},
     {n:"Data Exfiltration Detector",cat:"SOC",d:"Joins proxy, DNS, file share and endpoint logs to find large uploads, personal cloud uploads, DNS tunneling, mass downloads and archive staging, then scores per-host incidents and confirms exfiltration chains.",tech:"Python · MITRE ATT&CK",url:"https://github.com/Satish-R01/SOC-Projects/tree/main/12-Data-Exfiltration-Detector"},
+    {n:"AD Attack Path Auditor",cat:"SOC",d:"Audits an offline Active Directory snapshot for Kerberoastable admins, AS-REP roasting, unconstrained delegation, DCSync rights, GPP passwords, risky ACLs and missing LAPS, then finds the shortest attack path from every normal user to Domain Admins, like a small BloodHound.",tech:"Python · Active Directory · MITRE ATT&CK",url:"https://github.com/Satish-R01/SOC-Projects/tree/main/13-AD-Attack-Path-Auditor"},
     {n:"Cyber Log Analyzer",cat:"SOC",d:"Python tool that parses login logs, counts failed logins per IP and lists the most suspicious source IPs.",tech:"Python",url:"https://github.com/Satish-R01/Cyber-Log-Analyzer"},
     {n:"Password Audit Toolkit",cat:"Ethical Hacking",d:"Offline password auditor for a lab. It cracks sample password hashes with a wordlist and rules, then reports weak algorithms, reused and weak passwords. CEH Module 06 System Hacking.",tech:"Python · Hashing · MITRE ATT&CK",url:"https://github.com/Satish-R01/Ethical-Hacking-Projects/tree/main/01-Password-Audit-Toolkit"},
     {n:"Lab Recon Framework",cat:"Ethical Hacking",d:"Recon tool for my own local lab. It scans ports, grabs banners, matches versions to CVEs and checks FTP, SMTP, HTTP and Redis for weak settings. CEH Module 03 and 04.",tech:"Python · Sockets · MITRE ATT&CK",url:"https://github.com/Satish-R01/Ethical-Hacking-Projects/tree/main/02-Lab-Recon-Framework"},
@@ -538,12 +552,21 @@ document.querySelectorAll('.job').forEach(j=>j.addEventListener('click',()=>{j.c
 
 /* projects */
 function renderProjects(){
-  const cats=["All",...new Set(DATA.projects.map(p=>p.cat))];
-  document.getElementById('filters').innerHTML=cats.map((c,i)=>`<button class="${i?'':'on'}" data-c="${c}">${c}</button>`).join('');
-  document.getElementById('grid').innerHTML=DATA.projects.map(p=>`<div class="proj rev" data-c="${p.cat}"><div class="ic">[${p.cat.toLowerCase()}]</div><h3>${p.n}</h3><p>${p.d}</p><div class="foot"><span style="color:var(--c)">${p.tech}</span>${p.url?`<a href="${p.url}" target="_blank" rel="noopener">code &rarr;</a>`:'<span style="color:var(--m)">ongoing</span>'}</div></div>`).join('');
-  document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-    document.querySelectorAll('.proj').forEach(p=>p.classList.toggle('hide',b.dataset.c!=="All"&&p.dataset.c!==b.dataset.c))});
-  document.querySelectorAll('.proj').forEach(p=>{p.addEventListener('mousemove',e=>{const r=p.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;p.style.setProperty('--x',x+'px');p.style.setProperty('--y',y+'px');p.style.transform=`perspective(800px) rotateY(${(x/r.width-.5)*6}deg) rotateX(${-(y/r.height-.5)*6}deg)`});p.addEventListener('mouseleave',()=>p.style.transform='')});
+  const P=DATA.projects;
+  const cats=["All",...new Set(P.map(p=>p.cat))];
+  const cnt=c=>c==="All"?P.length:P.filter(p=>p.cat===c).length;
+  document.getElementById('filters').innerHTML=cats.map((c,i)=>`<button class="${i?'':'on'}" data-c="${c}">${c}<i>${cnt(c)}</i></button>`).join('');
+  const grid=document.getElementById('grid'),more=document.getElementById('pmore'),srch=document.getElementById('psearch'),empty=document.getElementById('pempty');
+  grid.innerHTML=P.map((p,i)=>`<div class="pitem" data-c="${p.cat}" data-q="${(p.n+' '+p.d+' '+p.tech+' '+p.cat).toLowerCase().replace(/"/g,'')}"><button class="phead" aria-expanded="false"><span class="no">&gt;_</span><span class="nm">${p.n}</span><span class="bd">${p.cat}</span><span class="ar">&#9656;</span></button><div class="pbody"><div class="in"><p>${p.d}</p><div class="foot"><span style="color:var(--c)">${p.tech}</span>${p.url?`<a href="${p.url}" target="_blank" rel="noopener">View code &rarr;</a>`:'<span style="color:var(--m)">ongoing</span>'}</div></div></div></div>`).join('');
+  const items=[...grid.querySelectorAll('.pitem')];
+  let cat="All",showAll=false;const LIMIT=8;
+  function apply(){const q=srch.value.trim().toLowerCase();let shown=0,match=0;
+    items.forEach(it=>{const ok=(cat==="All"||it.dataset.c===cat)&&(!q||it.dataset.q.includes(q));if(ok)match++;const vis=ok&&(showAll||q||match<=LIMIT);it.classList.toggle('hide',!vis);if(vis)shown++});
+    more.style.display=(!q&&match>LIMIT)?'block':'none';more.textContent=showAll?'show less ↑':`show all ${match} projects ↓`;empty.style.display=match?'none':'block'}
+  items.forEach(it=>{const h=it.querySelector('.phead'),b=it.querySelector('.pbody');h.onclick=()=>{const o=it.classList.toggle('open');h.setAttribute('aria-expanded',o);b.style.maxHeight=o?b.scrollHeight+'px':'0'}});
+  document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cat=b.dataset.c;showAll=false;apply()});
+  more.onclick=()=>{showAll=!showAll;apply();if(!showAll)document.getElementById('projects').scrollIntoView({behavior:'smooth'})};
+  srch.oninput=apply;apply();
 }
 renderProjects();
 
